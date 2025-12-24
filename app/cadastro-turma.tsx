@@ -23,6 +23,7 @@ export default function CadastroTurmaScreen() {
   });
   const [turno, setTurno] = useState<TurnoType>('manha');
   const [carregando, setCarregando] = useState(false);
+  const [modalSucesso, setModalSucesso] = useState(false);
 
   const handleChange = (campo: string, valor: string) => {
     setFormData(prev => ({
@@ -43,45 +44,30 @@ export default function CadastroTurmaScreen() {
     return true;
   };
 
-  const handleCadastrar = async () => {
-    if (!validarFormulario()) return;
-
-    setCarregando(true);
+ const handleCadastrar = () => {
+  console.log('🎯 Iniciando cadastro...');
+  
+  if (!validarFormulario()) {
+    console.log('❌ Validação falhou');
+    return;
+  }
+  
+  console.log('✅ Validação passou');
+  setCarregando(true);
+  
+  // Simular processamento
+  setTimeout(() => {
+    console.log('📝 Dados da turma:', {
+      ...formData,
+      turno,
+      escola_id: 1,
+      criado_por: 'admin'
+    });
     
-    try {
-      // Mock - depois substituir por API real
-      console.log('📝 Dados da turma:', {
-        ...formData,
-        turno,
-        escola_id: 1, // Mock - depois pegar da autenticação
-        criado_por: 'admin' // Mock - depois pegar do usuário logado
-      });
-
-      // Simular processamento
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      Alert.alert(
-        'Sucesso!', 
-        'Turma cadastrada com sucesso!',
-        [
-          {
-            text: 'Cadastrar Alunos',
-            onPress: () => router.push('/cadastro-alunos')
-          },
-          {
-            text: 'Voltar ao Dashboard',
-            onPress: () => router.back()
-          }
-        ]
-      );
-      
-    } catch (error) {
-      Alert.alert('Erro', 'Falha ao cadastrar turma');
-      console.error('Erro no cadastro:', error);
-    } finally {
-      setCarregando(false);
-    }
-  };
+    setCarregando(false);
+    setModalSucesso(true); // ← Abre modal customizado
+  }, 1000);
+};
 
   const seriesSugeridas = [
     '1º Ano',
@@ -220,7 +206,10 @@ export default function CadastroTurmaScreen() {
                 styles.buttonPrimary,
                 carregando && styles.buttonDisabled
               ]}
-              onPress={handleCadastrar}
+              onPress={() => {
+    console.log('🎯 BOTÃO CLICADO!');
+    handleCadastrar();
+  }}
               disabled={carregando}
             >
               <Text style={styles.buttonText}>
@@ -236,6 +225,41 @@ export default function CadastroTurmaScreen() {
             </TouchableOpacity>
           </View>
         </View>
+        {/* Modal de Sucesso */}
+{modalSucesso && (
+  <View style={styles.modalOverlay}>
+    <View style={styles.modalContent}>
+      <View style={styles.modalIcon}>
+        <Text style={{ fontSize: 40 }}>🎉</Text>
+      </View>
+      
+      <Text style={styles.modalTitle}>Sucesso!</Text>
+      <Text style={styles.modalText}>
+        Turma cadastrada com sucesso!
+      </Text>
+      
+      <TouchableOpacity 
+        style={styles.modalButton}
+        onPress={() => {
+          setModalSucesso(false);
+          router.push('/cadastro-alunos');
+        }}
+      >
+        <Text style={styles.modalButtonText}>Cadastrar Alunos</Text>
+      </TouchableOpacity>
+      
+      <TouchableOpacity 
+        style={[styles.modalButton, styles.modalButtonSecondary]}
+        onPress={() => {
+          setModalSucesso(false);
+          router.back();
+        }}
+      >
+        <Text style={styles.modalButtonSecondaryText}>Voltar ao Dashboard</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+)}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -400,4 +424,68 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
+  modalOverlay: {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  justifyContent: 'center',
+  alignItems: 'center',
+  zIndex: 1000,
+},
+modalContent: {
+  backgroundColor: 'white',
+  borderRadius: 16,
+  padding: 30,
+  width: '90%',
+  maxWidth: 400,
+  alignItems: 'center',
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.3,
+  shadowRadius: 10,
+  elevation: 10,
+},
+modalIcon: {
+  marginBottom: 20,
+},
+modalTitle: {
+  fontSize: 24,
+  fontWeight: 'bold',
+  color: '#2c3e50',
+  marginBottom: 10,
+  textAlign: 'center',
+},
+modalText: {
+  fontSize: 16,
+  color: '#666',
+  textAlign: 'center',
+  marginBottom: 30,
+  lineHeight: 24,
+},
+modalButton: {
+  backgroundColor: '#4CAF50',
+  padding: 16,
+  borderRadius: 8,
+  width: '100%',
+  alignItems: 'center',
+  marginBottom: 12,
+},
+modalButtonText: {
+  color: 'white',
+  fontSize: 16,
+  fontWeight: 'bold',
+},
+modalButtonSecondary: {
+  backgroundColor: 'transparent',
+  borderWidth: 1,
+  borderColor: '#ddd',
+},
+modalButtonSecondaryText: {
+  color: '#666',
+  fontSize: 16,
+  fontWeight: '500',
+},
 });
